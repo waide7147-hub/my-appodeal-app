@@ -8,13 +8,15 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.appodeal.ads.Appodeal
+import com.appodeal.ads.BannerCallbacks
+import com.appodeal.ads.InterstitialCallbacks
 import com.appodeal.ads.RewardedVideoCallbacks
 import com.appodeal.ads.initializing.ApdInitializationCallback
 import com.appodeal.ads.initializing.ApdInitializationError
 
 class MainActivity : AppCompatActivity() {
 
-    private val appKey = "8e45c24c34e83b51735ec9a5278a2fed6322ad6e5dd2f78c"
+    private val appKey = "8e45c24c34e83b51735e63384a0b857e6163434565584785"
     private var coins = 0
     private lateinit var tvStatus: TextView
 
@@ -36,7 +38,7 @@ class MainActivity : AppCompatActivity() {
             if (Appodeal.isLoaded(Appodeal.INTERSTITIAL)) {
                 Appodeal.show(this, Appodeal.INTERSTITIAL)
             } else {
-                Toast.makeText(this, "Interstitial still loading...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Interstitial not loaded yet", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -44,50 +46,76 @@ class MainActivity : AppCompatActivity() {
             if (Appodeal.isLoaded(Appodeal.REWARDED_VIDEO)) {
                 Appodeal.show(this, Appodeal.REWARDED_VIDEO)
             } else {
-                Toast.makeText(this, "Rewarded ad still loading...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Rewarded not loaded yet", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun initAppodeal() {
-        try {
-            if (appKey == "8e45c24c34e83b51735ec9a5278a2fed6322ad6e5dd2f78c" || appKey.isBlank()) {
-                updateStatus("Set your real Appodeal App Key in MainActivity.kt")
-                return
+        Appodeal.setTesting(true)
+
+        Appodeal.setBannerCallbacks(object : BannerCallbacks {
+            override fun onBannerLoaded(height: Int, isPrecache: Boolean) {
+                runOnUiThread {
+                    updateStatus("Banner Loaded!")
+                    Appodeal.show(this@MainActivity, Appodeal.BANNER_BOTTOM)
+                }
             }
+            override fun onBannerFailedToLoad() {
+                runOnUiThread { updateStatus("Banner Failed to Load") }
+            }
+            override fun onBannerShown() {}
+            override fun onBannerShowFailed() {}
+            override fun onBannerClicked() {}
+            override fun onBannerExpired() {}
+        })
 
-            Appodeal.setTesting(true)
+        Appodeal.setInterstitialCallbacks(object : InterstitialCallbacks {
+            override fun onInterstitialLoaded(isPrecache: Boolean) {
+                runOnUiThread { updateStatus("Interstitial Ready!") }
+            }
+            override fun onInterstitialFailedToLoad() {
+                runOnUiThread { updateStatus("Interstitial Failed to Load") }
+            }
+            override fun onInterstitialShown() {}
+            override fun onInterstitialShowFailed() {}
+            override fun onInterstitialClicked() {}
+            override fun onInterstitialClosed() {}
+            override fun onInterstitialExpired() {}
+        })
 
-            val adTypes = Appodeal.BANNER or Appodeal.INTERSTITIAL or Appodeal.REWARDED_VIDEO
-            Appodeal.initialize(this, appKey, adTypes, object : ApdInitializationCallback {
-                override fun onInitializationFinished(errors: List<ApdInitializationError>?) {
-                    runOnUiThread {
-                        updateStatus("SDK Ready!")
-                        Appodeal.show(this@MainActivity, Appodeal.BANNER_BOTTOM)
+        Appodeal.setRewardedVideoCallbacks(object : RewardedVideoCallbacks {
+            override fun onRewardedVideoLoaded(isPrecache: Boolean) {
+                runOnUiThread { updateStatus("Rewarded Video Ready!") }
+            }
+            override fun onRewardedVideoFailedToLoad() {
+                runOnUiThread { updateStatus("Rewarded Failed to Load") }
+            }
+            override fun onRewardedVideoShown() {}
+            override fun onRewardedVideoShowFailed() {}
+            override fun onRewardedVideoClicked() {}
+            override fun onRewardedVideoClosed(finished: Boolean) {}
+            override fun onRewardedVideoExpired() {}
+            override fun onRewardedVideoFinished(amount: Double, currency: String) {
+                runOnUiThread {
+                    coins += 10
+                    updateStatus("Reward earned!")
+                }
+            }
+        })
+
+        val adTypes = Appodeal.BANNER or Appodeal.INTERSTITIAL or Appodeal.REWARDED_VIDEO
+        Appodeal.initialize(this, appKey, adTypes, object : ApdInitializationCallback {
+            override fun onInitializationFinished(errors: List<ApdInitializationError>?) {
+                runOnUiThread {
+                    if (!errors.isNullOrEmpty()) {
+                        updateStatus("Init Error: ${errors.joinToString()}")
+                    } else {
+                        updateStatus("SDK Ready! Requesting ads...")
                     }
                 }
-            })
-
-            Appodeal.setRewardedVideoCallbacks(object : RewardedVideoCallbacks {
-                override fun onRewardedVideoLoaded(isPrecache: Boolean) {}
-                override fun onRewardedVideoFailedToLoad() {}
-                override fun onRewardedVideoShown() {}
-                override fun onRewardedVideoShowFailed() {}
-                override fun onRewardedVideoClicked() {}
-                override fun onRewardedVideoClosed(finished: Boolean) {}
-                override fun onRewardedVideoExpired() {}
-
-                                override fun onRewardedVideoFinished(amount: Double, currency: String) {
-                    runOnUiThread {
-                        coins += 10
-                        updateStatus("Reward earned!")
-                    }
-                                }
-                                
-            })
-        } catch (t: Throwable) {
-            updateStatus("Init Error: ${t.message}")
-        }
+            }
+        })
     }
 
     private fun updateStatus(note: String) {
