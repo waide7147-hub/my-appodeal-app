@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.myappodealapp"
+    namespace = "com.sir.racing.stunttruckracingsimulator"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.myappodealapp"
+        applicationId = "com.sir.racing.stunttruckracingsimulator"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
