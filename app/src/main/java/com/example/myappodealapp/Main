@@ -24,40 +24,38 @@ class MainActivity : AppCompatActivity() {
         val btnInterstitial = findViewById<Button>(R.id.btnShowInterstitial)
         val btnRewarded = findViewById<Button>(R.id.btnShowRewarded)
 
-        // Keep true while testing; set to false before releasing
-        Appodeal.setTesting(true)
+        try {
+            Appodeal.setTesting(true)
 
-        // Link BannerView from XML
-        Appodeal.setBannerViewId(R.id.appodealBannerView)
-
-        // Initialize Banner, Interstitial, and Rewarded Video
-        val adTypes = Appodeal.BANNER or Appodeal.INTERSTITIAL or Appodeal.REWARDED_VIDEO
-        Appodeal.initialize(this, appKey, adTypes, object : ApdInitializationCallback {
-            override fun onInitializationFinished(errors: List<ApdInitializationError>?) {
-                runOnUiThread {
-                    updateStatus("SDK Ready")
-                    Appodeal.show(this@MainActivity, Appodeal.BANNER_VIEW)
+            val adTypes = Appodeal.BANNER or Appodeal.INTERSTITIAL or Appodeal.REWARDED_VIDEO
+            Appodeal.initialize(this, appKey, adTypes, object : ApdInitializationCallback {
+                override fun onInitializationFinished(errors: List<ApdInitializationError>?) {
+                    runOnUiThread {
+                        updateStatus("SDK Ready")
+                        Appodeal.show(this@MainActivity, Appodeal.BANNER_BOTTOM)
+                    }
                 }
-            }
-        })
+            })
 
-        // Rewarded Video callback
-        Appodeal.setRewardedVideoCallbacks(object : RewardedVideoCallbacks {
-            override fun onRewardedVideoLoaded(isPrecache: Boolean) {}
-            override fun onRewardedVideoFailedToLoad() {}
-            override fun onRewardedVideoShown() {}
-            override fun onRewardedVideoShowFailed() {}
-            override fun onRewardedVideoClicked() {}
-            override fun onRewardedVideoClosed(finished: Boolean) {}
-            override fun onRewardedVideoExpired() {}
+            Appodeal.setRewardedVideoCallbacks(object : RewardedVideoCallbacks {
+                override fun onRewardedVideoLoaded(isPrecache: Boolean) {}
+                override fun onRewardedVideoFailedToLoad() {}
+                override fun onRewardedVideoShown() {}
+                override fun onRewardedVideoShowFailed() {}
+                override fun onRewardedVideoClicked() {}
+                override fun onRewardedVideoClosed(finished: Boolean) {}
+                override fun onRewardedVideoExpired() {}
 
-            override fun onRewardedVideoFinished(amount: Double, name: String?) {
-                runOnUiThread {
-                    coins += 10
-                    updateStatus("Reward earned!")
+                override fun onRewardedVideoFinished(amount: Double, name: String?) {
+                    runOnUiThread {
+                        coins += 10
+                        updateStatus("Reward earned!")
+                    }
                 }
-            }
-        })
+            })
+        } catch (e: Exception) {
+            tvStatus.text = "Error: ${e.message}"
+        }
 
         btnInterstitial.setOnClickListener {
             if (Appodeal.isLoaded(Appodeal.INTERSTITIAL)) {
