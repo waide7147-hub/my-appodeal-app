@@ -15,7 +15,7 @@ import com.appodeal.ads.initializing.ApdInitializationError
 
 class MainActivity : AppCompatActivity() {
 
-    private val appKey = "3902fed343e933bebd83c0b70660c66091a093b36caafe50"
+    private val appKey = "c643eb719e3b3556ce7e04db242b0fcfd1db78e752054bea"
     private var coins = 0
     private lateinit var tvStatus: TextView
 
