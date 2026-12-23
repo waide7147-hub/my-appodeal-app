@@ -77,12 +77,13 @@ class MainActivity : AppCompatActivity() {
                 override fun onRewardedVideoClosed(finished: Boolean) {}
                 override fun onRewardedVideoExpired() {}
 
-                override fun onRewardedVideoFinished(amount: Double, name: String?) {
+                                override fun onRewardedVideoFinished(amount: Double, currency: String) {
                     runOnUiThread {
                         coins += 10
                         updateStatus("Reward earned!")
                     }
-                }
+                                }
+                                
             })
         } catch (t: Throwable) {
             updateStatus("Init Error: ${t.message}")
