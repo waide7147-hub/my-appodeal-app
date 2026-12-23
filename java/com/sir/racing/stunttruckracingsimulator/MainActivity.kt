@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.Button
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            val crashText = android.util.Log.getStackTraceString(throwable)
+            Handler(Looper.getMainLooper()).post {
+                val tv = TextView(this).apply {
+                    text = "CRASH LOG:\n$crashText"
+                    setPadding(32, 32, 32, 32)
+                    setTextIsSelectable(true)
+                }
+                setContentView(ScrollView(this).apply { addView(tv) })
+            }
+        }
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -30,7 +43,7 @@ class MainActivity : AppCompatActivity() {
 
         Handler(Looper.getMainLooper()).postDelayed({
             initAppodeal()
-        }, 800)
+        }, 1000)
 
         btnInterstitial.setOnClickListener {
             if (Appodeal.isLoaded(Appodeal.INTERSTITIAL)) {
@@ -62,7 +75,11 @@ class MainActivity : AppCompatActivity() {
             Appodeal.initialize(this, appKey, adTypes, object : ApdInitializationCallback {
                 override fun onInitializationFinished(errors: List<ApdInitializationError>?) {
                     runOnUiThread {
-                        updateStatus("SDK Ready!")
+                        if (!errors.isNullOrEmpty()) {
+                            updateStatus("Init warning: ${errors.joinToString()}")
+                        } else {
+                            updateStatus("SDK Ready!")
+                        }
                         Appodeal.show(this@MainActivity, Appodeal.BANNER_BOTTOM)
                     }
                 }
