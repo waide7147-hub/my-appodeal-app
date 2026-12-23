@@ -42,5 +42,5 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
 
     // Appodeal Core SDK
-    implementation("com.appodeal.ads.sdk:core:3.4.0.+")
+    implementation("com.appodeal.ads.sdk:core:4.4.1")
 }
