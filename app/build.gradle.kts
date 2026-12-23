@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.sir.racing.stunttruckracingsimulator"
+    namespace = "com.nevar.flipcar"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.sir.racing.stunttruckracingsimulator"
+        applicationId = "com.nevar.flipcar"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
