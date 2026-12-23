@@ -14,7 +14,7 @@ import com.appodeal.ads.initializing.ApdInitializationError
 
 class MainActivity : AppCompatActivity() {
 
-    private val appKey = "YOUR_APPODEAL_APP_KEY"
+    private val appKey = "8e45c24c34e83b51735ec9a5278a2fed6322ad6e5dd2f78c"
     private var coins = 0
     private lateinit var tvStatus: TextView
 
@@ -51,7 +51,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun initAppodeal() {
         try {
-            if (appKey == "YOUR_APPODEAL_APP_KEY" || appKey.isBlank()) {
+            if (appKey == "8e45c24c34e83b51735ec9a5278a2fed6322ad6e5dd2f78c" || appKey.isBlank()) {
                 updateStatus("Set your real Appodeal App Key in MainActivity.kt")
                 return
             }
