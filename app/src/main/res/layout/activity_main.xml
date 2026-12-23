@@ -1,43 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://android.com"
+<LinearLayout xmlns:android="http://schemas.android/apk/res/android.com"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
     android:padding="20dp">
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:text="Coins: 0 | SDK Loading..."
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btnShowInterstitial"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:layout_marginBottom="12dp"
+        android:text="Show Interstitial Ad" />
 
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:text="Coins: 0 | SDK Loading..."
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnShowInterstitial"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="Show Interstitial Ad" />
-
-        <Button
-            android:id="@+id/btnShowRewarded"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Watch Rewarded Ad (+10 Coins)" />
-    </LinearLayout>
-
-    <com.appodeal.ads.BannerView
-        android:id="@+id/appodealBannerView"
+    <Button
+        android:id="@+id/btnShowRewarded"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true" />
+        android:text="Watch Rewarded Ad (+10 Coins)" />
 
-</RelativeLayout>
+</LinearLayout>
