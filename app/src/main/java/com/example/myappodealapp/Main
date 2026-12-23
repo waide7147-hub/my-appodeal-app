@@ -67,7 +67,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun initAppodeal() {
         try {
-            if (appKey == "YOUR_APPODEAL_APP_KEY" || appKey.isBlank()) {
+            if (appKey == "8e45c24c34e83b51735ec9a5278a2fed6322ad6e5dd2f78c" || appKey.isBlank()) {
                 updateStatus("Please set your real Appodeal App Key in MainActivity.kt")
                 return
             }
