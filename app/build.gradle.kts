@@ -49,5 +49,4 @@ dependencies {
     implementation("com.appodeal.ads.sdk:core:4.4.1")
     implementation("com.appodeal.ads.sdk.adapters:bidmachine:3.7.1.+")
     implementation("com.appodeal.ads.sdk.adapters:applovin:13.6.3.+")
-    implementation("com.appodeal.ads.sdk.adapters:admob:25.2.0.+")
 }
