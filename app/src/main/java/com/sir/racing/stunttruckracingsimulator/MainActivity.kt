@@ -1,4 +1,4 @@
-package com.nevar.flipcar
+package bookofjokes.app
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
