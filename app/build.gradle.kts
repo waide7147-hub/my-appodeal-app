@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.nevar.flipcar"
+    namespace = "bookofjokes.app"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.nevar.flipcar"
+        applicationId = "bookofjokes.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
