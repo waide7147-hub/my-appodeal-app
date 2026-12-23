@@ -11,7 +11,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://appodeal.com/appodeal") }
+        maven { url = uri("https://artifactory.appodeal.com/appodeal") }
     }
 }
 
