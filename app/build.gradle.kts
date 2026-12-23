@@ -45,6 +45,9 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
 
-    // Appodeal Core SDK
+    // Appodeal Core SDK + Mediation & Ad Network Adapters
     implementation("com.appodeal.ads.sdk:core:4.4.1")
+    implementation("com.appodeal.ads.sdk.adapters:bidmachine:3.7.1.+")
+    implementation("com.appodeal.ads.sdk.adapters:applovin:13.6.3.+")
+    implementation("com.appodeal.ads.sdk.adapters:admob:25.2.0.+")
 }
