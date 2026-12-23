@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="racing.stunttruckracingsimulator"
+        android:label="com.nevar.flipcar"
         android:supportsRtl="true"
         android:theme="@style/Theme.MaterialComponents.DayNight.DarkActionBar">
 
