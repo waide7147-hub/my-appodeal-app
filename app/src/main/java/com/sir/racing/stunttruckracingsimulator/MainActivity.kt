@@ -1,5 +1,4 @@
-package com.sir.racing.stunttruckracingsimulator
-
+package com.nevar.flipcar
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
