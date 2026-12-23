@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun initAppodeal() {
-        Appodeal.setTesting(true)
+        Appodeal.setTesting(false)
 
         Appodeal.setBannerCallbacks(object : BannerCallbacks {
             override fun onBannerLoaded(height: Int, isPrecache: Boolean) {
