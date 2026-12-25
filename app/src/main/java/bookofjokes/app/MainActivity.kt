@@ -5,28 +5,56 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.appodeal.ads.Appodeal
 import com.appodeal.ads.BannerCallbacks
 import com.appodeal.ads.InterstitialCallbacks
-import com.appodeal.ads.RewardedVideoCallbacks
 import com.appodeal.ads.initializing.ApdInitializationCallback
 import com.appodeal.ads.initializing.ApdInitializationError
 
 class MainActivity : AppCompatActivity() {
 
     private val appKey = "c643eb719e3b3556ce7e04db242b0fcfd1db78e752054bea"
-    private var coins = 0
+    private var isAutoRefreshing = false
+    private var refreshCount = 0
+
+    // Har 15 seconds (15000 ms) mein ads refresh honge
+    private val refreshIntervalMs = 15000L
+
     private lateinit var tvStatus: TextView
+    private lateinit var btnToggleRefresh: Button
+    private val refreshHandler = Handler(Looper.getMainLooper())
+
+    private val autoRefreshRunnable = object : Runnable {
+        override fun run() {
+            if (!isAutoRefreshing) return
+
+            refreshCount++
+            updateStatus("Auto-Refreshing (#$refreshCount)...")
+
+            // 1. Banner refresh karein
+            Appodeal.hide(this@MainActivity, Appodeal.BANNER_BOTTOM)
+            Appodeal.cache(this@MainActivity, Appodeal.BANNER)
+            Appodeal.show(this@MainActivity, Appodeal.BANNER_BOTTOM)
+
+            // 2. Interstitial ad load hai toh show karein, warna next ad cache karein
+            if (Appodeal.isLoaded(Appodeal.INTERSTITIAL)) {
+                Appodeal.show(this@MainActivity, Appodeal.INTERSTITIAL)
+            } else {
+                Appodeal.cache(this@MainActivity, Appodeal.INTERSTITIAL)
+            }
+
+            // Agla refresh 15 second baad schedule karein
+            refreshHandler.postDelayed(this, refreshIntervalMs)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         tvStatus = findViewById(R.id.tvStatus)
-        val btnInterstitial = findViewById<Button>(R.id.btnShowInterstitial)
-        val btnRewarded = findViewById<Button>(R.id.btnShowRewarded)
+        btnToggleRefresh = findViewById(R.id.btnToggleRefresh)
 
         updateStatus("Starting SDK...")
 
@@ -34,36 +62,31 @@ class MainActivity : AppCompatActivity() {
             initAppodeal()
         }, 800)
 
-        btnInterstitial.setOnClickListener {
-            if (Appodeal.isLoaded(Appodeal.INTERSTITIAL)) {
-                Appodeal.show(this, Appodeal.INTERSTITIAL)
+        // One-Click Start / Stop Auto Refresh button
+        btnToggleRefresh.setOnClickListener {
+            if (!isAutoRefreshing) {
+                isAutoRefreshing = true
+                btnToggleRefresh.text = "Stop Auto Refresh Ads"
+                refreshHandler.post(autoRefreshRunnable)
             } else {
-                Toast.makeText(this, "Interstitial not loaded yet", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        btnRewarded.setOnClickListener {
-            if (Appodeal.isLoaded(Appodeal.REWARDED_VIDEO)) {
-                Appodeal.show(this, Appodeal.REWARDED_VIDEO)
-            } else {
-                Toast.makeText(this, "Rewarded not loaded yet", Toast.LENGTH_SHORT).show()
+                isAutoRefreshing = false
+                btnToggleRefresh.text = "Start Auto Refresh Ads (1 Click)"
+                refreshHandler.removeCallbacks(autoRefreshRunnable)
+                updateStatus("Auto-Refresh Stopped")
             }
         }
     }
 
     private fun initAppodeal() {
-        Appodeal.setTesting(false)
+        Appodeal.setTesting(true)
 
         Appodeal.setBannerCallbacks(object : BannerCallbacks {
             override fun onBannerLoaded(height: Int, isPrecache: Boolean) {
                 runOnUiThread {
-                    updateStatus("Banner Loaded!")
                     Appodeal.show(this@MainActivity, Appodeal.BANNER_BOTTOM)
                 }
             }
-            override fun onBannerFailedToLoad() {
-                runOnUiThread { updateStatus("Banner Failed to Load") }
-            }
+            override fun onBannerFailedToLoad() {}
             override fun onBannerShown() {}
             override fun onBannerShowFailed() {}
             override fun onBannerClicked() {}
@@ -71,47 +94,27 @@ class MainActivity : AppCompatActivity() {
         })
 
         Appodeal.setInterstitialCallbacks(object : InterstitialCallbacks {
-            override fun onInterstitialLoaded(isPrecache: Boolean) {
-                runOnUiThread { updateStatus("Interstitial Ready!") }
-            }
-            override fun onInterstitialFailedToLoad() {
-                runOnUiThread { updateStatus("Interstitial Failed to Load") }
-            }
+            override fun onInterstitialLoaded(isPrecache: Boolean) {}
+            override fun onInterstitialFailedToLoad() {}
             override fun onInterstitialShown() {}
             override fun onInterstitialShowFailed() {}
             override fun onInterstitialClicked() {}
-            override fun onInterstitialClosed() {}
+            override fun onInterstitialClosed() {
+                // Ad band hote hi agla ad turant load/cache karein
+                Appodeal.cache(this@MainActivity, Appodeal.INTERSTITIAL)
+            }
             override fun onInterstitialExpired() {}
         })
 
-        Appodeal.setRewardedVideoCallbacks(object : RewardedVideoCallbacks {
-            override fun onRewardedVideoLoaded(isPrecache: Boolean) {
-                runOnUiThread { updateStatus("Rewarded Video Ready!") }
-            }
-            override fun onRewardedVideoFailedToLoad() {
-                runOnUiThread { updateStatus("Rewarded Failed to Load") }
-            }
-            override fun onRewardedVideoShown() {}
-            override fun onRewardedVideoShowFailed() {}
-            override fun onRewardedVideoClicked() {}
-            override fun onRewardedVideoClosed(finished: Boolean) {}
-            override fun onRewardedVideoExpired() {}
-            override fun onRewardedVideoFinished(amount: Double, currency: String) {
-                runOnUiThread {
-                    coins += 10
-                    updateStatus("Reward earned!")
-                }
-            }
-        })
-
-        val adTypes = Appodeal.BANNER or Appodeal.INTERSTITIAL or Appodeal.REWARDED_VIDEO
+        val adTypes = Appodeal.BANNER or Appodeal.INTERSTITIAL
         Appodeal.initialize(this, appKey, adTypes, object : ApdInitializationCallback {
             override fun onInitializationFinished(errors: List<ApdInitializationError>?) {
                 runOnUiThread {
-                    if (!errors.isNullOrEmpty()) {
-                        updateStatus("Init Error: ${errors.joinToString()}")
+                    if (errors.isNullOrEmpty()) {
+                        updateStatus("SDK Ready! Tap button to start")
+                        Appodeal.show(this@MainActivity, Appodeal.BANNER_BOTTOM)
                     } else {
-                        updateStatus("SDK Ready! Requesting ads...")
+                        updateStatus("Init Error: ${errors.joinToString()}")
                     }
                 }
             }
@@ -119,6 +122,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStatus(note: String) {
-        tvStatus.text = "Coins: $coins | $note"
+        tvStatus.text = "Refreshes: $refreshCount | $note"
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        refreshHandler.removeCallbacks(autoRefreshRunnable)
     }
 }
