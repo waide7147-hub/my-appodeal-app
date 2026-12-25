@@ -10,22 +10,16 @@
         android:id="@+id/tvStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        android:text="Coins: 0 | SDK Loading..."
+        android:layout_marginBottom="20dp"
+        android:gravity="center"
+        android:text="Refreshes: 0 | SDK Loading..."
         android:textSize="18sp"
         android:textStyle="bold" />
 
     <Button
-        android:id="@+id/btnShowInterstitial"
+        android:id="@+id/btnToggleRefresh"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:text="Show Interstitial Ad" />
-
-    <Button
-        android:id="@+id/btnShowRewarded"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Watch Rewarded Ad (+10 Coins)" />
+        android:text="Start Auto Refresh Ads (1 Click)" />
 
 </LinearLayout>
